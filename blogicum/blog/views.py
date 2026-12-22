@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.timezone import now
 from django.views.decorators.http import require_POST
 
-from core.constants import POSTS_BY_PAGE
+from core.constants import POST_ORDERING, POSTS_BY_PAGE
 from .forms import CommentForm, PostForm, ProfileForm
 from .models import Category, Comment, Post, User
 
@@ -23,7 +23,7 @@ def visible_posts(viewer=None):
 
 def post_page(request, posts):
     posts = posts.annotate(comment_count=Count('comments')).order_by(
-        *Post._meta.ordering
+        *POST_ORDERING
     )
     return Paginator(posts, POSTS_BY_PAGE).get_page(request.GET.get('page'))
 
@@ -124,7 +124,10 @@ def add_comment(request, post_id):
 
 def own_comment(request, post_id, comment_id):
     return get_object_or_404(
-        Comment, pk=comment_id, post_id=post_id, author=request.user,
+        Comment,
+        pk=comment_id,
+        author=request.user,
+        post__in=visible_posts(request.user).filter(pk=post_id),
     )
 
 

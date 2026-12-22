@@ -1,3 +1,4 @@
 FIELDS_MAX_LENGTH = 256
 STR_LENGTH = 20
 POSTS_BY_PAGE = 10
+POST_ORDERING = ('-pub_date', '-pk')

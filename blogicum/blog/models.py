@@ -1,17 +1,19 @@
 from django.contrib.auth import get_user_model
 from django.db import models
 
-from core.constants import FIELDS_MAX_LENGTH, STR_LENGTH
+from core.constants import FIELDS_MAX_LENGTH, POST_ORDERING, STR_LENGTH
 from core.models import PublishedAndCreatedAt
 
 User = get_user_model()
 
 
 class Category(PublishedAndCreatedAt):
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
-    description = models.TextField('Описание')
+    title = models.CharField(
+        verbose_name='Заголовок', max_length=FIELDS_MAX_LENGTH,
+    )
+    description = models.TextField(verbose_name='Описание')
     slug = models.SlugField(
-        'Идентификатор',
+        verbose_name='Идентификатор',
         help_text='Идентификатор страницы для URL; разрешены символы '
                   'латиницы, цифры, дефис и подчёркивание.',
         unique=True
@@ -26,7 +28,9 @@ class Category(PublishedAndCreatedAt):
 
 
 class Location(PublishedAndCreatedAt):
-    name = models.CharField('Название места', max_length=FIELDS_MAX_LENGTH)
+    name = models.CharField(
+        verbose_name='Название места', max_length=FIELDS_MAX_LENGTH,
+    )
 
     class Meta(PublishedAndCreatedAt.Meta):
         verbose_name = 'местоположение'
@@ -37,11 +41,15 @@ class Location(PublishedAndCreatedAt):
 
 
 class Post(PublishedAndCreatedAt):
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
-    text = models.TextField('Текст')
-    image = models.ImageField('Изображение', upload_to='posts/', blank=True)
+    title = models.CharField(
+        verbose_name='Заголовок', max_length=FIELDS_MAX_LENGTH,
+    )
+    text = models.TextField(verbose_name='Текст')
+    image = models.ImageField(
+        verbose_name='Изображение', upload_to='posts/', blank=True,
+    )
     pub_date = models.DateTimeField(
-        'Дата и время публикации',
+        verbose_name='Дата и время публикации',
         help_text='Если установить дату и время в будущем — '
                   'можно делать отложенные публикации.'
     )
@@ -66,7 +74,7 @@ class Post(PublishedAndCreatedAt):
         default_related_name = 'posts'
         verbose_name = 'публикация'
         verbose_name_plural = 'Публикации'
-        ordering = ('-pub_date', '-pk')
+        ordering = POST_ORDERING
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]
@@ -79,8 +87,10 @@ class Comment(models.Model):
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, verbose_name='Автор',
     )
-    text = models.TextField('Комментарий')
-    created_at = models.DateTimeField('Добавлено', auto_now_add=True)
+    text = models.TextField(verbose_name='Комментарий')
+    created_at = models.DateTimeField(
+        verbose_name='Добавлено', auto_now_add=True,
+    )
 
     class Meta:
         default_related_name = 'comments'
